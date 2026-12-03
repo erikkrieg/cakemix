@@ -5,7 +5,7 @@ import (
 	"io/ioutil"
 	"os"
 
-	tpl "html/template"
+	tpl "text/template"
 
 	"github.com/erikkrieg/cakemix/internal/values"
 )
