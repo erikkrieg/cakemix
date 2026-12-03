@@ -5,21 +5,27 @@ import (
 	"io/ioutil"
 	"os"
 
-	tpl "html/template"
-
-	"github.com/erikkrieg/cakemix/internal/values"
+	htmltemplate "html/template"
+	texttemplate "text/template"
 )
 
-func render(name string, values values.Values, template io.Reader, output io.Writer) error {
+func (t *Template) render(name string, template io.Reader, output io.Writer) error {
 	templateBytes, err := ioutil.ReadAll(template)
 	if err != nil {
 		return err
 	}
-	t, err := tpl.New(name).Funcs(funcMap()).Parse(string(templateBytes))
+	var parsed interface {
+		Execute(io.Writer, interface{}) error
+	}
+	if t.textRenderer {
+		parsed, err = texttemplate.New(name).Funcs(funcMap()).Parse(string(templateBytes))
+	} else {
+		parsed, err = htmltemplate.New(name).Funcs(funcMap()).Parse(string(templateBytes))
+	}
 	if err != nil {
 		return err
 	}
-	return t.Execute(output, values)
+	return parsed.Execute(output, t.values)
 }
 
 func (t *Template) renderFile(
@@ -37,5 +43,5 @@ func (t *Template) renderFile(
 	if err != nil {
 		return err
 	}
-	return render(outputPath, t.values, templateFile, destFile)
+	return t.render(outputPath, templateFile, destFile)
 }

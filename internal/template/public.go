@@ -5,10 +5,11 @@ import (
 )
 
 type Template struct {
-	templateDir string
-	outputDir   string
-	values      values.Values
-	ignoreFiles []string
+	templateDir  string
+	outputDir    string
+	values       values.Values
+	ignoreFiles  []string
+	textRenderer bool
 }
 
 func New(values values.Values, templateDir string, outputDir string) *Template {
@@ -23,6 +24,10 @@ func New(values values.Values, templateDir string, outputDir string) *Template {
 func (t *Template) IgnoreFile(filePath string) *Template {
 	t.ignoreFiles = append(t.ignoreFiles, filePath)
 	return t
+}
+
+func (t *Template) UseTextRenderer() {
+	t.textRenderer = true
 }
 
 func (t *Template) Render() error {
